@@ -11,3 +11,10 @@ main{max-width:900px;margin:auto;padding:12px}h2{color:var(--cor)}h3{border-bott
 .destaque img{max-width:260px;width:80%}.destaque .preco{color:#fff;font-size:1.5rem}
 input,select,textarea{width:100%;padding:10px;margin:4px 0 10px;font:inherit;border:1px solid #ccc;border-radius:8px}
 input[type=checkbox]{width:auto}.linha{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #ddd}
+
+.topo{background:#b91c1c;text-align:center;padding:10px}.topo a{color:#fff;text-decoration:none}
+#banner{position:relative;overflow:hidden;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:#241a14;padding:24px 16px}
+#fotos,#fotos div{position:absolute;inset:0}#fotos div{background:center/cover;opacity:0;transform:scale(1);transition:opacity .5s,transform 3.5s linear}
+#fotos div.on{opacity:1;transform:scale(1.1)}#fotos::after{content:'';position:absolute;inset:0;background:#0008;z-index:1}
+#banner>:not(#fotos){position:relative;z-index:2}#banner img{width:200px;max-width:60%}#banner h1{margin:10px 0 4px;text-align:center}
+#frase{color:#f5a623;font-size:1.4rem;font-weight:700;min-height:1.5em}#banner p{max-width:560px;margin:8px 0 0}

@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cardápio | Gracias! Empanadas</title><link rel="stylesheet" href="estilo.css"></head><body>
-<header><img src="https://graciasempanadas.com.br/wp-content/uploads/2022/11/logo-gracias-anima6.gif" alt="Gracias! Empanadas"></header>
+<div class="topo"><a href="https://www.instagram.com/gracias.br/">@gracias.br</a></div>
+<header id="banner"><div id="fotos"></div><img src="https://graciasempanadas.com.br/wp-content/uploads/2022/11/logo-gracias-anima6.gif" alt="Gracias! Empanadas"><h1>NUESTROS SABORES</h1><div id="frase"></div><p>Feitas con todo amor del mundo, nossas empanadas são produzidas de forma artesanal e assadas na hora.</p></header>
 <nav id="abas"></nav><main id="menu">Carregando cardápio...</main>
 <script src="config.js"></script><script src="comum.js"></script><script>
 const card = p => `<div class="card">${p.imagem ? `<img loading="lazy" src="${esc(p.imagem)}" alt="">` : ''}<b>${p.veg ? '🍃 ' : ''}${esc(p.nome)}</b><p>${esc(p.descricao)}</p><span class="preco">${dinheiro(p.preco)}</span></div>`;
@@ -21,4 +22,12 @@ fetch(API_URL).then(r => r.json()).then(d => { mostrar(d.produtos); try { localS
   .catch(() => { if (!salvo) menu.textContent = 'Não foi possível carregar o cardápio. Atualize a página.'; });
 
 
+
+// Fotos do topo: trocam a cada 3 segundos, como no site
+const camadas = [1,2,3,4,5,6,7,8].map(n => { const d = document.createElement('div'); d.style.backgroundImage = `url(slide${n}.jpg)`; fotos.append(d); return d; });
+let atual = 0; camadas[0].className = 'on';
+setInterval(() => { camadas[atual].className = ''; atual = (atual + 1) % camadas.length; camadas[atual].className = 'on'; }, 3000);
+const frases = ['Massa fininha', 'e crocante', '+ recheio generoso', '= sabor inolvidable'];
+let f = 0; frase.textContent = frases[0];
+setInterval(() => frase.textContent = frases[f = (f + 1) % frases.length], 1800);
 </script></body></html>

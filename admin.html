@@ -22,7 +22,7 @@ async function api(dados) {
     const d = await (await fetch(API_URL, {method:'POST', body: JSON.stringify({senha: chave, ...dados})})).json();
     if (!d.ok) throw new Error(d.erro);
     produtos = d.produtos; aviso.textContent = 'Pronto ✔'; listar(); return true;
-  } catch (e) { aviso.textContent = e.message; return false; }
+  } catch (e) { aviso.textContent = e instanceof TypeError ? 'Sem resposta do Google. Confira a URL /exec no config.js e se o acesso da implantação é "Qualquer pessoa".' : e.message; return false; }
 }
 function listar() {
   lista.innerHTML = produtos.filter(p => p.nome.toLowerCase().includes(busca.value.toLowerCase()))
