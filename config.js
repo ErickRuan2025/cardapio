@@ -1,2 +1,2 @@
 // Cole aqui a URL do app da Web (termina em /exec)
-const API_URL = 'https://script.googleusercontent.com/macros/echo?user_content_key=AUkAhnQuFs50o76ssmW85-gr-tQJhWSNtLyFRV4-E3s0w5Fmj8igWiQdcJ5msni1FZYFtLx6a_bXhy6h-OfPmOOv15Ja0zGogACYciJMP6RC-Uy0L-RntJXbxM-_ck242-8v817oGKBfeUhleX_QSfJ-B1UIAv00_WNvk1UGpJhNLFxDj3rB2KBe157BTBE4KCnc36-HBCmQfEQ_E6rHM17TkXjBhAtZTlJ0yImTXE7Rw6SWIi1ZwRQk_0M2FOctC-IG52DtmLWtyfMOeDOCeR7uuf44CwiJ6g&lib=M2CDzY5LPR6xyyqPeKyYkKLWdsHK51R25';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwbx_GOeFicuzLsaHMJ0bI3OtGQUWVjnKFmhP_a11mq_hVxyeIF4VKn64LdwrJKO-YN9g/exec';
