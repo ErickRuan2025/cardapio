@@ -6,9 +6,9 @@
 <form id="form"><h3>Produto</h3><input type="hidden" name="id">
 Nome<input name="nome" required>Descrição<textarea name="descricao"></textarea>
 Preço (ex.: 16.90)<input name="preco" type="number" step="0.01" min="0" required>
-Seção<input name="secao" value="Salgadas" required>Grupo<input name="grupo" value="Tradicionais" required>
-Link da imagem<input name="imagem" type="url">Ordem<input name="ordem" type="number" value="100">
-Especial do mês (deixe vazio para produto normal)<input name="destaqueMes" type="month">
+Seção<select name="secao" required></select>Grupo<select name="grupo" required></select>
+Link da imagem<input name="imagem" type="url"><input type="hidden" name="ordem">
+Especial do mês (deixe vazio para produto normal)<select name="destaqueMes"></select>
 <p><label><input type="checkbox" name="veg"> Vegetariana</label> <label><input type="checkbox" name="ativo" checked> Visível</label></p>
 <button>Salvar</button> <button type="reset">Novo</button></form>
 <h3>Produtos</h3><input id="busca" placeholder="Buscar..."><div id="lista"></div>
@@ -16,6 +16,27 @@ Especial do mês (deixe vazio para produto normal)<input name="destaqueMes" type
 <script src="config.js"></script><script src="comum.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>
 let chave = '', produtos = [];
+const NOVO = '__novo';
+function opcoes(sel, valores, atual) {
+  const v = [...new Set([...valores, atual].filter(Boolean))];
+  sel.innerHTML = v.map(x => `<option>${esc(x)}</option>`).join('') + `<option value="${NOVO}">+ Adicionar novo...</option>`;
+  sel.value = atual || v[0] || '';
+}
+function listas(secao, grupo) {
+  const el = form.elements;
+  opcoes(el.secao, ['Salgadas','Doces','Combos','Para beber', ...produtos.map(p => p.secao)], secao || 'Salgadas');
+  const grupos = produtos.filter(p => p.secao === el.secao.value).map(p => p.grupo);
+  opcoes(el.grupo, grupos, grupo || grupos[0] || 'Tradicionais');
+}
+function meses(atual) {
+  const [ano, mes] = mesAtual().split('-').map(Number);
+  const v = Array.from({length: 18}, (_, i) => new Date(Date.UTC(ano, mes - 1 + i, 15)).toISOString().slice(0, 7));
+  if (atual && !v.includes(atual)) v.unshift(atual);
+  const nome = m => new Date(m + '-15T12:00:00Z').toLocaleDateString('pt-BR', {month:'long', year:'numeric', timeZone:'UTC'});
+  form.elements.destaqueMes.innerHTML = '<option value="">Não (produto normal)</option>' + v.map(m => `<option value="${esc(m)}">${esc(nome(m))}</option>`).join('');
+  form.elements.destaqueMes.value = atual || '';
+}
+function limpar() { form.elements.id.value = form.elements.ordem.value = ''; listas(); meses(); }
 async function api(dados) {
   aviso.textContent = 'Aguarde...';
   try {
@@ -26,22 +47,30 @@ async function api(dados) {
 }
 function listar() {
   lista.innerHTML = produtos.filter(p => p.nome.toLowerCase().includes(busca.value.toLowerCase()))
-    .map(p => `<div class="linha"><span>${p.destaqueMes ? '⭐ ' + esc(p.destaqueMes) + ' ' : ''}${esc(p.nome)}<br><small>${dinheiro(p.preco)} ${p.ativo ? '' : '(oculto)'}</small></span><span><button data-ed="${esc(p.id)}">Editar</button> <button data-ex="${esc(p.id)}">✕</button></span></div>`).join('');
+    .map(p => `<div class="linha"><span>${p.destaqueMes ? '⭐ ' + esc(p.destaqueMes.split('-').reverse().join('/')) + ' ' : ''}${esc(p.nome)}<br><small>${dinheiro(p.preco)} ${p.ativo ? '' : '(oculto)'}</small></span><span><button data-ed="${esc(p.id)}">Editar</button> <button data-ex="${esc(p.id)}">✕</button></span></div>`).join('');
 }
 login.onsubmit = async e => {
   e.preventDefault(); chave = senha.value;
   if (!await api({acao:'listar'})) return;
-  login.hidden = true; painel.hidden = false;
+  login.hidden = true; painel.hidden = false; limpar();
   const url = new URL('./', location.href).href;
   qr.innerHTML = ''; new QRCode(qr, {text: url, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.H});
   link.textContent = url;
 };
 busca.oninput = listar;
+form.onchange = e => {
+  const {name, value} = e.target, el = form.elements;
+  if (value === NOVO) {
+    const txt = (prompt(name === 'secao' ? 'Nome da nova seção:' : 'Nome do novo grupo:') || '').trim();
+    if (name === 'secao') listas(txt, ''); else listas(el.secao.value, txt);
+  } else if (name === 'secao') listas(value);
+};
 lista.onclick = e => {
   const {ed, ex} = e.target.dataset;
   if (ex && confirm('Excluir produto?')) api({acao:'excluir', id: ex});
   if (!ed) return;
   const p = produtos.find(x => x.id === ed);
+  listas(p.secao, p.grupo); meses(p.destaqueMes);
   for (const el of form.elements) if (el.name) el.type === 'checkbox' ? el.checked = !!p[el.name] : el.value = p[el.name];
   form.scrollIntoView();
 };
@@ -49,7 +78,8 @@ form.onsubmit = async e => {
   e.preventDefault();
   const p = {};
   for (const el of form.elements) if (el.name) p[el.name] = el.type === 'checkbox' ? (el.checked ? 'sim' : '') : el.value.trim();
-  if (await api({acao:'salvar', produto: p})) { form.reset(); form.elements.id.value = ''; }
+  if (!p.ordem) p.ordem = String(Math.max(0, ...produtos.map(x => Number(x.ordem) || 0)) + 1);
+  if (await api({acao:'salvar', produto: p})) { form.reset(); }
 };
-form.onreset = () => form.elements.id.value = '';
+form.onreset = () => setTimeout(limpar);
 </script></body></html>
