@@ -1,0 +1,13 @@
+:root{--cor:#b5442c;--fundo:#fbf6ee;--texto:#2e2420}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--fundo);color:var(--texto)}
+header{text-align:center;padding:16px}header img{max-width:min(320px,80%)}
+nav{position:sticky;top:0;background:var(--fundo);display:flex;gap:8px;overflow:auto;padding:10px;border-bottom:1px solid #ddd}
+nav a,button,.btn{background:var(--cor);color:#fff;border:0;border-radius:20px;padding:9px 16px;text-decoration:none;white-space:nowrap;font:inherit;cursor:pointer}
+main{max-width:900px;margin:auto;padding:12px}h2{color:var(--cor)}h3{border-bottom:2px solid var(--cor);padding-bottom:4px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px #0001;text-align:center}
+.card img{width:100%;aspect-ratio:1;object-fit:contain}.card p{font-size:.85rem}.preco{font-weight:700;color:var(--cor)}
+.destaque{background:var(--cor);color:#fff;border-radius:18px;padding:18px;text-align:center;margin-bottom:16px}
+.destaque img{max-width:260px;width:80%}.destaque .preco{color:#fff;font-size:1.5rem}
+input,select,textarea{width:100%;padding:10px;margin:4px 0 10px;font:inherit;border:1px solid #ccc;border-radius:8px}
+input[type=checkbox]{width:auto}.linha{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #ddd}

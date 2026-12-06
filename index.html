@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardápio | Gracias! Empanadas</title><link rel="stylesheet" href="estilo.css"></head><body>
+<header><img src="https://graciasempanadas.com.br/wp-content/uploads/2022/11/logo-gracias-anima6.gif" alt="Gracias! Empanadas"></header>
+<nav id="abas"></nav><main id="menu">Carregando cardápio...</main>
+<script src="config.js"></script><script src="comum.js"></script><script>
+const card = p => `<div class="card">${p.imagem ? `<img loading="lazy" src="${esc(p.imagem)}" alt="">` : ''}<b>${p.veg ? '🍃 ' : ''}${esc(p.nome)}</b><p>${esc(p.descricao)}</p><span class="preco">${dinheiro(p.preco)}</span></div>`;
+function mostrar(lista) {
+  const mes = mesAtual();
+  // Especial do mês só aparece no mês escolhido no painel
+  const especiais = lista.filter(p => p.destaqueMes === mes);
+  const resto = lista.filter(p => !p.destaqueMes);
+  const secoes = [...new Set(resto.map(p => p.secao))];
+  abas.innerHTML = secoes.map((s, i) => `<a href="#s${i}">${esc(s)}</a>`).join('');
+  menu.innerHTML = especiais.map(p => `<div class="destaque"><h2 style="color:#fff">⭐ Empanada especial do mês</h2>${p.imagem ? `<img src="${esc(p.imagem)}" alt="">` : ''}<h2 style="color:#fff">${esc(p.nome)}</h2><p>${esc(p.descricao)}</p><span class="preco">${dinheiro(p.preco)}</span></div>`).join('') +
+    secoes.map((s, i) => `<section id="s${i}"><h2>${esc(s)}</h2>` + [...new Set(resto.filter(p => p.secao === s).map(p => p.grupo))]
+      .map(g => `<h3>${esc(g)}</h3><div class="grade">${resto.filter(p => p.secao === s && p.grupo === g).map(card).join('')}</div>`).join('') + '</section>').join('');
+}
+let salvo; try { salvo = JSON.parse(localStorage.getItem('cardapio')); } catch (e) {}
+if (salvo) mostrar(salvo);
+fetch(API_URL).then(r => r.json()).then(d => { mostrar(d.produtos); try { localStorage.setItem('cardapio', JSON.stringify(d.produtos)); } catch (e) {} })
+  .catch(() => { if (!salvo) menu.textContent = 'Não foi possível carregar o cardápio. Atualize a página.'; });
+
+
+</script></body></html>
