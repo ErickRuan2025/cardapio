@@ -29,3 +29,8 @@ input[type=checkbox]{width:auto}.linha{display:flex;justify-content:space-betwee
 
 .card img.bebida{width:120px;max-width:70%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #ead9bd;box-shadow:0 4px 10px #0002}
 .card img.bebida{display:block;margin:0 auto 8px}
+
+.sl{display:inline-block;min-width:20px;padding:1px 3px;border:1.5px solid var(--cor);color:var(--cor);border-radius:10px;font-size:.6rem;font-weight:700;vertical-align:middle;line-height:1.2}
+.nota,.legenda{text-align:center;font-size:.8rem;color:#6b5b52;margin:6px 0 12px}.legenda{margin-top:24px}
+
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;color:var(--cor)}

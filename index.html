@@ -1,11 +1,16 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cardápio | Gracias! Empanadas</title><link rel="stylesheet" href="estilo.css"></head><body>
+<title>Cardápio | Gracias! Empanadas</title><link rel="stylesheet" href="estilo.css?v=4"></head><body>
 <div class="topo"><a href="https://www.instagram.com/gracias.br/">@gracias.br</a></div>
 <header id="banner"><div id="fotos"></div><img src="https://graciasempanadas.com.br/wp-content/uploads/2022/11/logo-gracias-anima6.gif" alt="Gracias! Empanadas"><h1>NUESTROS SABORES</h1><div id="frase"></div><p>Feitas con todo amor del mundo, nossas empanadas são produzidas de forma artesanal e assadas na hora.</p></header>
 <nav id="abas"></nav><main id="menu">Carregando cardápio...</main>
 <script src="config.js"></script><script src="comum.js"></script><script>
-const FOTOS_PADRAO = {'Espresso simples':'cafe-espresso.jpg','Cappuccino':'cafe-cappuccino.jpg','Latte':'cafe-latte.jpg','Mocca Dulce de Leche':'cafe-mocca.jpg','Chá quente':'cafe-cha-quente.jpg'};
-const card = p => `<div class="card">${(p.imagem || FOTOS_PADRAO[p.nome]) ? `<img class="${p.imagem ? '' : 'bebida'}" loading="lazy" src="${esc(p.imagem || FOTOS_PADRAO[p.nome])}" alt="">` : ''}<b>${p.veg ? '🍃 ' : ''}${esc(p.nome)}</b><p>${esc(p.descricao)}</p><span class="preco">${dinheiro(p.preco)}</span></div>`;
+const ICO_SL = '<span class="sl" title="sem leite ou derivados">SL</span>';
+const ICO_VEG = '🍃';
+const FOTOS_PADRAO = {'Espresso':'cafe-espresso.jpg','Espresso simples':'cafe-espresso.jpg','Cappuccino':'cafe-cappuccino.jpg','Latte':'cafe-latte.jpg','Mocca Dulce de Leche':'cafe-mocca.jpg','Chá quente':'cafe-cha-quente.jpg'};
+const foto = p => p.imagem || FOTOS_PADRAO[p.nome] || (/^espresso/i.test(p.nome) ? 'cafe-espresso.jpg' : '');
+const card = p => `<div class="card">${foto(p) ? `<img class="${p.imagem ? '' : 'bebida'}" loading="lazy" src="${esc(foto(p))}" alt="">` : ''}<b>${p.semLeite ? ICO_SL + ' ' : ''}${p.veg ? ICO_VEG + ' ' : ''}${esc(p.nome)}</b><p>${esc(p.descricao)}</p><span class="preco">${dinheiro(p.preco)}</span></div>`;
+const NOTAS = {'Café':'escolha com leite integral ou de aveia (sem valor adicional)','Combos':'*a partir de: considerando empanadas de R$ 14,90. Cada empanada de maior valor terá cobrança adicional da diferença.','Sem álcool':'gracias! recomenda: hidrate-se! Peça a água da casa, é grátis ;)'};
+const nota = g => NOTAS[g] ? `<p class="nota">${esc(NOTAS[g])}</p>` : '';
 function mostrar(lista) {
   const mes = mesAtual();
   // Especial do mês só aparece no mês escolhido no painel
@@ -15,7 +20,8 @@ function mostrar(lista) {
   abas.innerHTML = secoes.map((s, i) => `<a href="#s${i}">${esc(s)}</a>`).join('');
   menu.innerHTML = especiais.map(p => `<div class="destaque"><h2 style="color:#fff">⭐ Empanada especial do mês</h2>${p.imagem ? `<img src="${esc(p.imagem)}" alt="">` : ''}<h2 style="color:#fff">${esc(p.nome)}</h2><p>${esc(p.descricao)}</p><span class="preco">${dinheiro(p.preco)}</span></div>`).join('') +
     secoes.map((s, i) => `<section id="s${i}"><h2>${esc(s)}</h2>` + [...new Set(resto.filter(p => p.secao === s).map(p => p.grupo))]
-      .map(g => `<h3>${esc(g)}</h3><div class="grade">${resto.filter(p => p.secao === s && p.grupo === g).map(card).join('')}</div>`).join('') + '</section>').join('');
+      .map(g => `<h3>${esc(g)}</h3>${nota(g)}<div class="grade">${resto.filter(p => p.secao === s && p.grupo === g).map(card).join('')}</div>`).join('') + '</section>').join('') +
+    `<p class="legenda">${ICO_SL} sem leite ou derivados &nbsp;&nbsp; ${ICO_VEG} vegano</p><p class="nota">te gusta la salsa, cariño?<br>salsa brava • chimichurri • chimi cremoso</p>`;
 }
 let salvo; try { salvo = JSON.parse(localStorage.getItem('cardapio')); } catch (e) {}
 if (salvo) mostrar(salvo);
