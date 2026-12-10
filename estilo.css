@@ -34,3 +34,6 @@ input[type=checkbox]{width:auto}.linha{display:flex;justify-content:space-betwee
 .nota,.legenda{text-align:center;font-size:.8rem;color:#6b5b52;margin:6px 0 12px}.legenda{margin-top:24px}
 
 .ico{width:1.15em;height:1.15em;vertical-align:-.2em;color:var(--cor)}
+
+.selos{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:6px;font-size:1.25rem;line-height:1}
+.selos .ico{width:24px;height:24px;vertical-align:baseline}.legenda .ico{width:20px;height:20px}
