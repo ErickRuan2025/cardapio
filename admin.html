@@ -46,8 +46,12 @@ async function api(dados) {
   } catch (e) { aviso.textContent = e instanceof TypeError ? 'Sem resposta do Google. Confira a URL /exec no config.js e se o acesso da implantação é "Qualquer pessoa".' : e.message; return false; }
 }
 function listar() {
-  lista.innerHTML = produtos.filter(p => p.nome.toLowerCase().includes(busca.value.toLowerCase()))
-    .map(p => `<div class="linha"><span>${p.destaqueMes ? '⭐ ' + esc(p.destaqueMes.split('-').reverse().join('/')) + ' ' : ''}${esc(p.nome)}<br><small>${dinheiro(p.preco)} ${p.ativo ? '' : '(oculto)'}</small></span><span><button data-ed="${esc(p.id)}">Editar</button> <button data-ex="${esc(p.id)}">✕</button></span></div>`).join('');
+  const q = busca.value.toLowerCase();
+  const ok = p => [p.nome, p.grupo, p.secao, p.destaqueMes].join(' ').toLowerCase().includes(q);
+  const linha = p => `<div class="linha"><span>${p.destaqueMes ? '⭐ ' + esc(p.destaqueMes.split('-').reverse().join('/')) + ' ' : ''}${esc(p.nome)}<br><small>${esc(p.secao)} › ${esc(p.grupo)} · ${dinheiro(p.preco)} ${p.ativo ? '' : '(oculto)'}</small></span><span><button data-ed="${esc(p.id)}">Editar</button> <button data-ex="${esc(p.id)}">✕</button></span></div>`;
+  const esp = produtos.filter(p => p.destaqueMes && ok(p)).sort((a, b) => a.destaqueMes.localeCompare(b.destaqueMes));
+  const resto = produtos.filter(p => !p.destaqueMes && ok(p));
+  lista.innerHTML = (esp.length ? '<h4>⭐ Especiais do mês</h4>' + esp.map(linha).join('') + '<h4>Demais produtos</h4>' : '') + resto.map(linha).join('');
 }
 login.onsubmit = async e => {
   e.preventDefault(); chave = senha.value;
